@@ -29,9 +29,11 @@
   <h1><span>Jensen Huang</span> (NVIDIA CEO) Statistics</h1>
   <p class="sub">How many times he says "I don't know" and "I don't remember", counted from transcripts.</p>
 
-  <div class="warn" id="warn"><strong>⚠ Unverified data:</strong> the totals include user-provided figures
-    attributed to "congressional hearings" (122 × "I don't know", 138 × "I don't remember") that have
-    <strong>not been verified and have no cited source</strong>. Do not treat them as fact.</div>
+  <div class="warn" id="warn"><strong>⚠ Exact counts unverified:</strong> Jensen Huang's December 2026 congressional
+    testimony is real, and <a href="https://www.cnn.com/2026/12/03/politics/live-news/nvidia-jensen-huang-congress-testimony">CNN reported</a>
+    he was "repeatedly uttering 'I don't know' or 'I don't recall'". The specific figures shown here
+    (122 × "I don't know", 138 × "I don't remember") are user-provided and have <strong>not</strong> been checked against
+    a transcript. Paste the official transcript below to get an exact count.</div>
 
   <div class="cards">
     <div class="card"><div class="count" id="totKnow">0</div>"I don't know"<span class="unv"><br><small>includes unverified data</small></span></div>
@@ -62,12 +64,14 @@
     // Preset figures supplied manually (not computed from a transcript here).
     const PRESET = {
       id: "preset-congress",
-      title: "Congressional hearings (user-provided figures, unverified, source needed)",
+      title: "Congressional hearings, Dec 2026 (user-provided counts, not yet verified against transcript)",
+      url: "https://www.cnn.com/2026/12/03/politics/live-news/nvidia-jensen-huang-congress-testimony",
       know: 122,
       remember: 138,
     };
     let sources = JSON.parse(localStorage.getItem(KEY) || "[]");
-    if (!sources.some(s => s.id === PRESET.id)) sources.unshift(PRESET);
+    sources = sources.filter(s => s.id !== PRESET.id);
+    sources.unshift(PRESET);
 
     const count = (re, text) => (text.match(re) || []).length;
 
@@ -80,7 +84,13 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `<td></td><td class="num">${s.know}</td><td class="num">${s.remember}</td>
           <td><button class="del" title="Remove" data-i="${i}">✕</button></td>`;
-        tr.firstChild.textContent = s.title;
+        if (s.url) {
+          const a = document.createElement("a");
+          a.href = s.url; a.textContent = s.title;
+          tr.firstChild.append(a);
+        } else {
+          tr.firstChild.textContent = s.title;
+        }
         rows.append(tr);
       });
       document.getElementById("totKnow").textContent = k;
