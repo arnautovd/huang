@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jensen Huang: "I don't know" / "I don't remember" Counter</title>
+  <title>Jensen Huang: "I don't know" / "I do not recall" Counter</title>
   <style>
     :root { color-scheme: light dark; --accent: #76b900; }
     body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
@@ -22,22 +22,23 @@
     td.num { text-align: right; }
     .del { background: none; color: inherit; padding: 0 .4rem; }
     .note { font-size: .85rem; opacity: .7; }
-    .warn { border: 2px solid #d9a400; background: color-mix(in srgb, #d9a400 15%, transparent); border-radius: 8px; padding: .75rem 1rem; margin-top: 1rem; }
+    .source { border-left: 4px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 6px; padding: .75rem 1rem; margin-top: 1rem; }
   </style>
 </head>
 <body>
   <h1><span>Jensen Huang</span> (NVIDIA CEO) Statistics</h1>
-  <p class="sub">How many times he says "I don't know" and "I don't remember", counted from transcripts.</p>
+  <p class="sub">How many times he says "I don't know" and "I do not recall" / "I don't remember".</p>
 
-  <div class="warn" id="warn"><strong>⚠ Exact counts unverified:</strong> Jensen Huang's December 2026 congressional
-    testimony is real, and <a href="https://www.cnn.com/2026/12/03/politics/live-news/nvidia-jensen-huang-congress-testimony">CNN reported</a>
-    he was "repeatedly uttering 'I don't know' or 'I don't recall'". The specific figures shown here
-    (122 × "I don't know", 138 × "I don't remember") are user-provided and have <strong>not</strong> been checked against
-    a transcript. Paste the official transcript below to get an exact count.</div>
+  <div class="source" id="sourceNote"><strong>Source:</strong> On Dec 1, 2026 Jensen Huang gave a private interview to the
+    House Foreign Affairs Committee and the House Select Committee on China. According to the committees' summary of the
+    250+ page transcript released Dec 4, he said <strong>"I do not recall" 138 times</strong> and
+    <strong>"I don't know" 122 times</strong>.
+    (<a href="https://www.straitstimes.com/world/united-states/jensen-huang-said-i-do-not-recall-138-times-and-i-dont-know-122-times-during-testimony">The Straits Times, Dec 5, 2026</a>;
+    see also <a href="https://www.cnn.com/2026/12/03/politics/live-news/nvidia-jensen-huang-congress-testimony">CNN</a>.)</div>
 
   <div class="cards">
-    <div class="card"><div class="count" id="totKnow">0</div>"I don't know"<span class="unv"><br><small>includes unverified data</small></span></div>
-    <div class="card"><div class="count" id="totRemember">0</div>"I don't remember"<span class="unv"><br><small>includes unverified data</small></span></div>
+    <div class="card"><div class="count" id="totKnow">0</div>"I don't know"</div>
+    <div class="card"><div class="count" id="totRemember">0</div>"I do not recall" / "I don't remember"</div>
     <div class="card"><div class="count" id="totSources">0</div>Transcripts analyzed</div>
   </div>
 
@@ -47,11 +48,11 @@
     <input type="file" id="file" accept=".txt,.srt,.vtt">
     <button type="submit">Analyze &amp; add</button>
   </form>
-  <p class="note">Matches "I don't know", "I dont know", "I do not know" and the same variants for "remember", case-insensitive.
+  <p class="note">Matches "I don't know", "I dont know", "I do not know" and the same variants for "recall" and "remember", case-insensitive.
     Data is saved in your browser (localStorage).</p>
 
   <table>
-    <thead><tr><th>Source</th><th class="num">I don't know</th><th class="num">I don't remember</th><th></th></tr></thead>
+    <thead><tr><th>Source</th><th class="num">I don't know</th><th class="num">I do not recall / don't remember</th><th></th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
 
@@ -59,13 +60,13 @@
     const KEY = "huang-stats";
     const patterns = {
       know: /\bI\s+(?:don['’]?t|do\s+not)\s+know\b/gi,
-      remember: /\bI\s+(?:don['’]?t|do\s+not)\s+remember\b/gi,
+      remember: /\bI\s+(?:don['’]?t|do\s+not)\s+(?:recall|remember)\b/gi,
     };
-    // Preset figures supplied manually (not computed from a transcript here).
+    // Figures from the House committees' transcript summary, as reported by The Straits Times (Dec 5, 2026).
     const PRESET = {
       id: "preset-congress",
-      title: "Congressional hearings, Dec 2026 (user-provided counts, not yet verified against transcript)",
-      url: "https://www.cnn.com/2026/12/03/politics/live-news/nvidia-jensen-huang-congress-testimony",
+      title: "House committees interview, Dec 1 2026 (per committees' transcript summary)",
+      url: "https://www.straitstimes.com/world/united-states/jensen-huang-said-i-do-not-recall-138-times-and-i-dont-know-122-times-during-testimony",
       know: 122,
       remember: 138,
     };
@@ -96,9 +97,7 @@
       document.getElementById("totKnow").textContent = k;
       document.getElementById("totRemember").textContent = r;
       document.getElementById("totSources").textContent = sources.length;
-      const hasPreset = sources.some(s => s.id === PRESET.id);
-      document.getElementById("warn").hidden = !hasPreset;
-      document.querySelectorAll(".unv").forEach(el => el.hidden = !hasPreset);
+
       localStorage.setItem(KEY, JSON.stringify(sources));
     }
 
